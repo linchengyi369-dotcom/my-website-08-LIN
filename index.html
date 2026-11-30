@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08-林｜Project 2: Option Valuation using Binomial Trees</title>
+<style>
+:root{--ink:#172c40;--muted:#5f7180;--line:#dbe4ec;--accent:#17665e;--soft:#e9f6f3;--bg:#f3f6f9;--white:#fff}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}main{max-width:1440px;margin:auto;padding:32px 28px 48px}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}h1{font-size:clamp(22px,3vw,33px);line-height:1.2;margin:7px 0 9px;letter-spacing:-.02em}h2{font-size:19px;margin:0}p{margin:0}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--accent)}.sub{color:var(--muted);font-size:14px}.id{background:var(--ink);color:white;font-weight:700;padding:9px 17px;border-radius:8px;white-space:nowrap;font-size:18px}.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 14px #1b334009}.side h2{margin-bottom:16px}.field{display:grid;grid-template-columns:1fr 112px;gap:8px;align-items:center;margin-bottom:12px}.field label{font-size:14px;font-weight:600}.field small{display:block;color:var(--muted);font-weight:400;font-size:11px}.field input,.field select{min-width:0;width:100%;border:1px solid #c7d4de;border-radius:7px;padding:9px 8px;background:white;color:var(--ink);font:inherit;font-size:14px}input:focus,select:focus,button:focus-visible{outline:3px solid #81c8bd;outline-offset:2px}.actions{display:grid;gap:9px;margin-top:20px}button{display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:11px;background:white;color:var(--ink)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:hover{filter:brightness(.96)}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.result{margin-top:18px;padding:15px;background:var(--soft);border-radius:9px;border:1px solid #cbe4de}.result output{font-size:29px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.result .sub{font-size:12px}.status{font-size:13px;color:var(--muted);margin-top:11px;min-height:20px;overflow-wrap:anywhere}.status.error{color:#a52525}.content{min-width:0;display:grid;gap:16px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.metric{background:#f4f7f9;border-radius:8px;padding:10px 12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:17px;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.section-head span{color:var(--muted);font-size:12px}.tree-scroll{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:9px;min-height:125px}.placeholder{padding:36px 12px;text-align:center;color:var(--muted);font-size:14px}table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;padding:9px 12px;min-width:86px;border-bottom:1px solid #e5ebf0;border-right:1px solid #e5ebf0;white-space:nowrap}thead th{position:sticky;top:0;z-index:2;background:#eff3f7;text-align:center;color:#4d6071;font-weight:650}th:first-child{position:sticky;left:0;min-width:66px;background:#eff3f7;z-index:1;text-align:center}thead th:first-child{z-index:3}td.empty{background:#f7f9fb}td.root{background:#e3f3ef;color:var(--accent);font-weight:750}td.exercise{background:#fff2d9;color:#895500}td.terminal{background:#edf2fa}tr:last-child td,tr:last-child th{border-bottom:0}th:last-child,td:last-child{border-right:0}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:10px}.legend span{display:flex;align-items:center;gap:6px}.swatch{display:inline-block;width:11px;height:11px;border:1px solid #d8e1e7;border-radius:3px}.notes{font-size:12px;color:var(--muted);margin-top:2px}footer{margin-top:22px;color:var(--muted);font-size:12px}@media(max-width:800px){main{padding:20px 12px}.layout{grid-template-columns:1fr}.field{grid-template-columns:1fr 45%}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.id{font-size:15px;padding:7px 10px}.panel{padding:15px}.section-head{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">PROJECT 2 · FINANCIAL ENGINEERING</div><h1>Option Valuation using Binomial Trees</h1><p class="sub">選擇權二元樹評價模型（Cox–Ross–Rubinstein）</p></div><div class="id">08-林</div></header>
+<div class="layout">
+<section class="panel side" aria-labelledby="inputs-heading"><h2 id="inputs-heading">模型參數</h2>
+<form id="parameters" onsubmit="event.preventDefault(); CRRTree();">
+<div class="field"><label for="spot">Spot 現貨價格</label><input id="spot" type="number" min="0" step="any" value="100" required></div>
+<div class="field"><label for="strike">K 履約價格</label><input id="strike" type="number" min="0" step="any" value="100" required></div>
+<div class="field"><label for="maturity">T 到期時間<small>年</small></label><input id="maturity" type="number" min="0" step="any" value="1" required></div>
+<div class="field"><label for="rate">rf 無風險利率<small>小數，例如 0.05 = 5%</small></label><input id="rate" type="number" step="any" value="0.05" required></div>
+<div class="field"><label for="vol">vol 年化波動率<small>小數，例如 0.2 = 20%</small></label><input id="vol" type="number" min="0" step="any" value="0.2" required></div>
+<div class="field"><label for="steps">n 樹的期數<small>整數，1–100 期</small></label><input id="steps" type="number" min="1" max="100" step="1" value="5" required></div>
+<div class="field"><label for="optype">OpType 選擇權種類</label><select id="optype"><option value="C">C – Call 買權</option><option value="P">P – Put 賣權</option></select></div>
+<div class="field"><label for="extype">ExType 履約方式</label><select id="extype"><option value="E">E – European 歐式</option><option value="A">A – American 美式</option></select></div>
+<div class="actions"><button type="submit" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" stroke-width="2.4"/></svg>計算選擇權</button><button type="button" onclick="ClearTree()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>清除樹</button></div>
+</form>
+<div class="result"><div class="sub">選擇權價值 Op(0,1)</div><output id="optionPrice" aria-live="polite">—</output><div id="resultDescription" class="sub">輸入參數後開始計算</div></div><div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+<div class="content">
+<section class="panel"><h2>CRR 模型計算參數</h2><div class="metrics"><div class="metric"><span>Δt 每期長度</span><strong id="dt">—</strong></div><div class="metric"><span>u 上漲因子</span><strong id="u">—</strong></div><div class="metric"><span>d 下跌因子</span><strong id="d">—</strong></div><div class="metric"><span>p 風險中立機率</span><strong id="p">—</strong></div></div></section>
+<section class="panel"><div class="section-head"><h2>價格樹 · Stock Price Tree</h2><span>橫軸：期數 t　縱軸：下跌次數 j − 1</span></div><div id="stockTree" class="tree-scroll" tabindex="0"><div class="placeholder">尚未計算價格樹</div></div></section>
+<section class="panel"><div class="section-head"><h2>選擇權樹 · Option Value Tree</h2><span>從到期節點向前反推</span></div><div id="optionTree" class="tree-scroll" tabindex="0"><div class="placeholder">尚未計算選擇權樹</div></div><div class="legend"><span><i class="swatch" style="background:#e3f3ef"></i>初始價值</span><span><i class="swatch" style="background:#edf2fa"></i>到期給付</span><span><i class="swatch" style="background:#fff2d9"></i>美式提前履約較佳</span></div></section>
+<p class="notes">本模型假設標的資產不發放股利、無風險利率及波動率固定，採連續複利折現。顯示數值經四捨五入，計算使用未四捨五入的浮點數。</p>
+</div></div><footer>08-林 · Project 2 | CRR Binomial Tree Model · HTML / JavaScript</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function formatNumber(x, digits=4) {
+  if (!Number.isFinite(x)) return '—';
+  if (x !== 0 && (Math.abs(x) >= 1e12 || Math.abs(x) < 0.5 * 10 ** -digits)) return x.toExponential(digits);
+  return x.toFixed(digits);
+}
+// Core CRR logic: JavaScript arrays use j=0,...,t instead of VBA j=1,...,t+1.
+function calculateCRR(Spot,K,T,rf,vol,n,OpType,ExType) {
+  if (![Spot,K,T,rf,vol,n].every(Number.isFinite)) throw new Error('請輸入所有有效數值。');
+  if (Spot<=0 || K<=0 || T<=0 || vol<=0) throw new Error('現貨價格、履約價格、到期時間及波動率必須大於 0。');
+  if (!Number.isInteger(n) || n<1 || n>100) throw new Error('期數必須為 1 至 100 的整數。');
+  if (!['C','P'].includes(OpType) || !['A','E'].includes(ExType)) throw new Error('無效的選擇權類型。');
+  const dt=T/n, u=Math.exp(vol*Math.sqrt(dt)), d=1/u;
+  const growth=Math.exp(rf*dt), p=(growth-d)/(u-d), discount=Math.exp(-rf*dt);
+  if (![dt,u,d,p,discount].every(Number.isFinite) || dt<=0 || d<=0 || u===d || discount<=0) throw new Error('參數造成數值溢位或模型無法計算，請調整輸入。');
+  if (p<0 || p>1) throw new Error('風險中立機率 p 不在 0 至 1 之間；請調整參數或增加期數。');
+  const S=Array.from({length:n+1},(_,t)=>Array(t+1).fill(0));
+  const Op=Array.from({length:n+1},(_,t)=>Array(t+1).fill(0));
+  const exercise=Array.from({length:n+1},(_,t)=>Array(t+1).fill(false));
+  S[0][0]=Spot;
+  for (let t=1;t<=n;t++) for(let j=0;j<=t;j++) {
+    S[t][j]=Spot*Math.exp((t-2*j)*Math.log(u));
+    if (!Number.isFinite(S[t][j]) || S[t][j]<=0) throw new Error('價格樹超出可計算的數值範圍。');
+  }
+  const intrinsic=s=>Math.max(OpType==='C'?s-K:K-s,0);
+  for(let j=0;j<=n;j++) Op[n][j]=intrinsic(S[n][j]);
+  for(let t=n-1;t>=0;t--) for(let j=0;j<=t;j++) {
+    const continuation=discount*(p*Op[t+1][j]+(1-p)*Op[t+1][j+1]);
+    const immediate=intrinsic(S[t][j]);
+    Op[t][j]=ExType==='A'?Math.max(immediate,continuation):continuation;
+    exercise[t][j]=ExType==='A' && immediate>continuation+1e-10;
+    if (!Number.isFinite(Op[t][j])) throw new Error('選擇權價值超出可計算的數值範圍。');
+  }
+  return {dt,u,d,p,S,Op,exercise,price:Op[0][0],n};
+}
+function renderTree(target,tree,n,exercise=null) {
+  const table=document.createElement('table');
+  table.setAttribute('aria-label',exercise?'選擇權樹':'價格樹');
+  const head=table.createTHead().insertRow();
+  for(let t=-1;t<=n;t++) {const th=document.createElement('th');th.scope='col';th.textContent=t===-1?'j − 1':'t = '+t;head.appendChild(th);}
+  const body=table.createTBody();
+  for(let j=0;j<=n;j++) {
+    const row=body.insertRow();const label=document.createElement('th');label.scope='row';label.textContent=j;row.appendChild(label);
+    for(let t=0;t<=n;t++) {
+      const cell=row.insertCell();
+      if(j>t){cell.className='empty';continue;}
+      cell.textContent=formatNumber(tree[t][j]);
+      cell.title='t = '+t+'，下跌 '+j+' 次；'+tree[t][j];
+      if(t===0)cell.classList.add('root');
+      if(exercise && t===n)cell.classList.add('terminal');
+      if(exercise && exercise[t][j]){cell.classList.add('exercise');cell.title+='（提前履約較佳）';}
+    }
+  }
+  $(target).replaceChildren(table);
+}
+function resetTrees() {
+  for(const [id,label] of [['stockTree','價格樹'],['optionTree','選擇權樹']]) {
+    const empty=document.createElement('div');empty.className='placeholder';empty.textContent='尚未顯示'+label;$(id).replaceChildren(empty);
+  }
+  for(const id of ['dt','u','d','p']) $(id).textContent='—';
+}
+// VBA ClearTree: clear tree output, retaining inputs and the last value (B9).
+function ClearTree() {
+  resetTrees();
+  $('status').className='status';$('status').textContent='已清除價格樹及選擇權樹，保留輸入與上次評價結果。';
+}
+// VBA CRRTree: read form inputs, calculate trees and write back the option value.
+function CRRTree() {
+  try {
+    const v=id=>$(id).valueAsNumber;
+    const type=$('optype').value, ex=$('extype').value;
+    const r=calculateCRR(v('spot'),v('strike'),v('maturity'),v('rate'),v('vol'),v('steps'),type,ex);
+    for(const id of ['dt','u','d','p']) $(id).textContent=formatNumber(r[id],6);
+    renderTree('stockTree',r.S,r.n);
+    renderTree('optionTree',r.Op,r.n,r.exercise);
+    $('optionPrice').textContent=formatNumber(r.price,6);
+    $('resultDescription').textContent=(ex==='A'?'美式':'歐式')+(type==='C'?'買權':'賣權')+' · '+r.n+' 期';
+    $('status').className='status';$('status').textContent='計算完成。';
+    return r;
+  } catch(e) {
+    resetTrees();$('optionPrice').textContent='—';$('resultDescription').textContent='尚無有效評價結果';
+    $('status').className='status error';$('status').textContent=e.message;return null;
+  }
+}
+// Avoid displaying old values as if they belonged to newly edited parameters.
+$('parameters').addEventListener('input',()=>{
+  $('status').className='status';$('status').textContent='參數已修改，請重新計算；目前顯示為上次結果。';
+});
+</script>
+</body>
+</html>
